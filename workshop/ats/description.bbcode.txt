@@ -65,6 +65,7 @@ Log: [i]Documents\American Truck Simulator\ats_reverse_overlay.log[/i]. The firs
 [*][b]0.4.0:[/b] one calm, see-through blue line from the front axle instead of the red and green markers, curved from how the truck is actually turning so it stays true at highway speed
 [*][b]0.5.0:[/b] Euro Truck Simulator 2, with one plugin and installer for both games
 [*][b]0.5.1:[/b] American Truck Simulator 1.62
+[*][b]0.5.2:[/b] clearer error reports in the log
 [/list]
 [b]Next[/b]
 [list]

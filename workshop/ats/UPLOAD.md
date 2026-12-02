@@ -42,6 +42,12 @@ Run `tools/make_assets.py workshop`, then in the uploader select the existing it
 
 Publish the matching plugin release on GitHub **at the same time**. The Workshop description links to the latest release.
 
+### Game 1.62 point updates (no plugin release)
+
+ATS 1.62.2.2 and ETS2 1.62.3.3 work with 0.5.2 unchanged. No upload is
+needed for either item. Paste the updated `description.bbcode.txt` into
+each item: the ETS2 one now lists 1.62, the ATS one adds 0.5.2 to the roadmap.
+
 ### 0.5.1 checklist (ATS 1.62)
 
 No upload is needed: the models are unchanged and both items are marked

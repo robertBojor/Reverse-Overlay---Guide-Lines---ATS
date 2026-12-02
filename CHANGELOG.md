@@ -1,5 +1,15 @@
 # Changelog
 
+## Game support, 2026-12-02 (no new release)
+
+- **American Truck Simulator 1.62.2.2 and Euro Truck Simulator 2 1.62.3.3**
+  work with 0.5.2 unchanged; both are verified in game. ETS2 1.62 moved the
+  same vehicle field ATS 1.62 did, which the 0.5.1 wildcard already covers,
+  so ETS2 1.62 needs plugin 0.5.1 or newer.
+- Both builds are added to the verified list in the source. Until the next
+  release, the 0.5.2 log still calls them "not yet verified"; that is only
+  a log line.
+
 ## 0.5.2
 
 **Changed**

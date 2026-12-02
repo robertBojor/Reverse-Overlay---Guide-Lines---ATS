@@ -1,5 +1,5 @@
 [h1]Backing & Lane Prediction - ETS2[/h1]
-[b]Subscribing alone shows nothing.[/b] The lines are drawn by a small plugin that Steam cannot install: [b][url=https://github.com/robertBojor/Reverse-Overlay---Guide-Lines---ATS/releases/latest]download the plugin here[/url][/b], exit the game and run [i]Install.bat[/i]. Already using it in American Truck Simulator? Run the new [i]Install.bat[/i] (0.5.0 or newer): it installs the plugin into both games.
+[b]Subscribing alone shows nothing.[/b] The lines are drawn by a small plugin that Steam cannot install: [b][url=https://github.com/robertBojor/Reverse-Overlay---Guide-Lines---ATS/releases/latest]download the plugin here[/url][/b], exit the game and run [i]Install.bat[/i]. Already have it? [b]ETS2 1.62 needs plugin 0.5.1 or newer[/b]: download the latest and run the new [i]Install.bat[/i]. It installs the plugin into both games.
 
 [b]Also for ATS:[/b] [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3822108979]Backing & Lane Prediction - ATS[/url].
 
@@ -39,7 +39,7 @@ Open source (MIT): read the full README, user guide and source code on GitHub be
 
 [h2]Requirements[/h2]
 [list]
-[*]Euro Truck Simulator 2 1.61 (plugin 0.5.0 or newer), Windows 64-bit
+[*]Euro Truck Simulator 2 1.61 or 1.62 (plugin 0.5.1 or newer for 1.62), Windows 64-bit
 [/list]
 
 [h2]Settings and troubleshooting[/h2]
@@ -59,6 +59,7 @@ Log: [i]Documents\Euro Truck Simulator 2\ats_reverse_overlay.log[/i]. The first 
 [list]
 [*][b]0.1.0 - 0.4.0 (ATS):[/b] reverse guide lines for the truck and up to ten trailers, the Ctrl+Shift+F9 modes, and the see-through blue forward line that follows how the truck is actually turning
 [*][b]0.5.0:[/b] Euro Truck Simulator 2: this item, and one plugin and installer for both games
+[*][b]0.5.1 - 0.5.2:[/b] game version 1.62, and clearer error reports in the log
 [/list]
 [b]Next[/b]
 [list]

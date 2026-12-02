@@ -1,0 +1,35 @@
+Workshop comments for the game 1.62 updates (2026-12-02). Steam comments
+take BBCode. Post one on each item.
+
+========================================================================
+ATS item: Backing & Lane Prediction - ATS (3822108979)
+========================================================================
+
+Sorry for the delay, RL has a tendency to pop up.
+
+[b]Good news: ATS 1.62.2.2 works.[/b] I've tested it in game with plugin 0.5.2 and both the reverse guide lines and the blue forward line work as before. Nothing new to download for this one.
+
+If you're still on plugin 0.5.0 or older, the lines are switched off on 1.62. [url=https://github.com/robertBojor/Reverse-Overlay---Guide-Lines---ATS/releases/latest]Grab the latest plugin[/url], exit the game and run [i]Install.bat[/i]. This Workshop item hasn't changed.
+
+Still not seeing lines? Post [i]ats_reverse_overlay.log[/i] from [i]Documents\American Truck Simulator[/i] here or on GitHub and I'll take a look.
+
+========================================================================
+ETS2 item: Backing & Lane Prediction - ETS2 (3823038411)
+========================================================================
+
+Sorry for the delay, RL has a tendency to pop up.
+
+[b]ETS2 1.62 is supported.[/b] I've tested ETS2 1.62.3.3 in game with plugin 0.5.2, and both the reverse guide lines and the blue forward line work.
+
+[b]If you installed the plugin back when this item came out (0.5.0), you need to update it:[/b] 1.62 changed the part of the game the plugin hooks into, so 0.5.0 switches the lines off there. The game itself runs fine. [url=https://github.com/robertBojor/Reverse-Overlay---Guide-Lines---ATS/releases/latest]Download the latest plugin (0.5.2)[/url], exit the game and run [i]Install.bat[/i]. It updates ATS too if you have it. This Workshop item hasn't changed, so Steam has nothing to do.
+
+To check: the first lines of [i]Documents\Euro Truck Simulator 2\ats_reverse_overlay.log[/i] should say 0.5.2 and end with "In-world guide lines ready". If they don't, post that log here or on GitHub.
+
+========================================================================
+Optional: SCS forum thread reply (paste the updated first post from
+promo/scs_forum_post.bbcode.txt first, including the new title)
+========================================================================
+
+Sorry for the delay, RL has a tendency to pop up.
+
+[b]Both games on 1.62 are covered.[/b] ATS 1.62.2.2 and ETS2 1.62.3.3 are tested in game with plugin 0.5.2. ETS2 players on 0.5.0 need to update: 1.62 switches the lines off there until you do. [url=https://github.com/robertBojor/Reverse-Overlay---Guide-Lines---ATS/releases/latest]Download 0.5.2[/url], exit the game and run [i]Install.bat[/i]. The Workshop items don't need an update.

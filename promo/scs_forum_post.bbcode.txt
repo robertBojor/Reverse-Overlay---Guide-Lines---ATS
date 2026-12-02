@@ -1,9 +1,9 @@
 TITLE:
-[ATS 1.62/ETS2 1.61] Backing & Lane Prediction - reverse guide lines + forward lane line (v0.5.1)
+[ATS/ETS2 1.62] Backing & Lane Prediction - reverse guide lines + forward lane line (v0.5.2)
 
 POST:
 [size=150][b]Backing & Lane Prediction - ATS & ETS2[/b][/size]
-[i]Current version: 0.5.1 · American Truck Simulator 1.61 and 1.62, Euro Truck Simulator 2 1.61 · Windows x64 · open source (MIT)[/i]
+[i]Current version: 0.5.2 · American Truck Simulator and Euro Truck Simulator 2, 1.61 and 1.62 · Windows x64 · open source (MIT)[/i]
 
 Backup-camera style guide lines when you reverse, and a calm blue line for lane position when you drive forward. Both are drawn on the road in the game world, not on the screen, so you see them from every camera [b]and in your mirrors[/b], which is where you actually back a trailer.
 
@@ -46,6 +46,7 @@ Settings: [i]ats_reverse_overlay.ini[/i] in [i]Documents\American Truck Simulato
 [size=120][b]Changelog[/b][/size]
 [list]
 [*][b]0.5.1:[/b] American Truck Simulator 1.62
+[*][b]0.5.2:[/b] clearer error reports in the log
 [*][b]0.5.0:[/b] Euro Truck Simulator 2, with one plugin and installer for both games
 [*][b]0.4.0:[/b] one calm, see-through blue line from the front axle replaces the red and green forward markers; at speed it follows the truck's real turn rate
 [*][b]0.3.0:[/b] forward markers stretch into lines with speed and clear the hood from the cab

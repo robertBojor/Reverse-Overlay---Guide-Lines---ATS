@@ -6,7 +6,7 @@
 and Euro Truck Simulator 2, plus a forward line for lane position, drawn in
 the game world and visible in the mirrors.**
 
-![Games](https://img.shields.io/badge/games-ATS%201.62%20%C2%B7%20ETS2%201.61-1f6feb)
+![Games](https://img.shields.io/badge/games-ATS%201.62%20%C2%B7%20ETS2%201.62-1f6feb)
 ![Platform](https://img.shields.io/badge/platform-Windows%20x64-555)
 ![Version](https://img.shields.io/badge/version-0.5.2-2ea44f)
 ![Status](https://img.shields.io/badge/status-early%20release-orange)
@@ -63,6 +63,9 @@ One shortcut chooses what you see. Each press moves to the next mode:
   where and why, and lists the other plugins installed. Nothing changes in
   game. Something not working? [Open an issue](../../issues/new) and attach
   `ats_reverse_overlay.log` from the game's Documents folder.
+- **Game 1.62 updates.** American Truck Simulator 1.62.2.2 and Euro Truck
+  Simulator 2 1.62.3.3 are verified in game with 0.5.2. ETS2 1.62 needs plugin
+  0.5.1 or newer; 0.5.0 switches the lines off there.
 
 0.5.1 added American Truck Simulator 1.62:
 
@@ -184,7 +187,7 @@ tools/build.sh Release       # rebuild the plugin
 
 Both games share the patterns. For ETS2, point the finder at its executable
 and reference: `GAME_EXE=".../Euro Truck Simulator 2/bin/win_x64/eurotrucks2.exe"
-REFERENCE_EXE=refs/eurotrucks2_1.61.1.9.exe tools/re/update.sh`. A pattern
+REFERENCE_EXE=refs/eurotrucks2_1.62.3.3.exe tools/re/update.sh`. A pattern
 rewritten for one game must still match the other.
 
 The finder compares the new executable with a known-good reference using four
@@ -251,7 +254,8 @@ third_party/    SCS SDK headers, MinHook, licences
 - [x] **0.5.0:** Euro Truck Simulator 2, with one plugin and installer for
   both games.
 - [x] **0.5.1:** American Truck Simulator 1.62.
-- [x] **0.5.2:** clearer error reports in the log.
+- [x] **0.5.2:** clearer error reports in the log; verified on ATS 1.62.2.2
+  and ETS2 1.62.3.3.
 
 **Next**
 

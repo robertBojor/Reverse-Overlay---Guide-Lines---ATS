@@ -31,7 +31,8 @@ forward line, the reverse lines, both or neither.
 > remembered. Details in [section 3](#what-is-shown-ctrlshiftf9).
 
 **New in 0.5.2:** clearer error reports. If drawing the lines fails, the
-log says where and why. Nothing changes in game.
+log says where and why. Nothing changes in game. Verified on American Truck
+Simulator 1.62.2.2 and Euro Truck Simulator 2 1.62.3.3.
 
 **New in 0.5.1:** works with American Truck Simulator 1.62. Run the new
 `Install.bat`; the Workshop items are unchanged.
@@ -51,8 +52,8 @@ are separate for each game.
 
 ## 1. Requirements
 
-- American Truck Simulator **1.61** or **1.62**, or Euro Truck Simulator 2 **1.61**, on
-  **Windows 64-bit** (Steam).
+- American Truck Simulator or Euro Truck Simulator 2, **1.61** or **1.62**, on
+  **Windows 64-bit** (Steam). Game version 1.62 needs plugin **0.5.1** or newer.
 - Tested with the DirectX 11 renderer. The guide lines use the game's own
   rendering, so the renderer shouldn't matter, but the others are untested.
 - Not available for macOS or Linux.
@@ -126,7 +127,7 @@ Open `ats_reverse_overlay.log` in the game's Documents folder. After
 starting the game you should see:
 
 ```
-Backing & Lane Prediction 0.5.0 starting in Euro Truck Simulator 2 ...
+Backing & Lane Prediction 0.5.2 starting in Euro Truck Simulator 2 ...
 Showing forward line and reverse guide lines (the hotkey changes this).
 engine functions located: ...
 In-world guide lines ready (vehicle render hook installed).
