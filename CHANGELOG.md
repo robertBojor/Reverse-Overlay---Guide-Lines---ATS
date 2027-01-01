@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.5.3
+
+**Changed**
+- **New line models, made from scratch.** The models, textures and materials
+  are now generated entirely by `tools/make_assets.py`. The third-party model
+  files they used to be built from are gone from the source and the packages.
+- The reverse lines are low strips with sloped sides, slightly wider at the
+  ground. The forward line is a flat ribbon.
+- The plugin works as before. Older plugins work with the new mod too.
+- **American Truck Simulator 1.62.3.2 and Euro Truck Simulator 2 1.62.4.2** are
+  verified in game.
+
+**Upgrading**
+- Let Steam update the Workshop item, or replace the local `.scs`. Updating the
+  plugin is optional; it adds the newer 1.62 builds to the verified list.
+
 ## Game support, 2026-12-02 (no new release)
 
 - **American Truck Simulator 1.62.2.2 and Euro Truck Simulator 2 1.62.3.3**

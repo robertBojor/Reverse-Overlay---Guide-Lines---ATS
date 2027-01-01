@@ -42,6 +42,19 @@ Run `tools/make_assets.py workshop`, then in the uploader select the existing it
 
 Publish the matching plugin release on GitHub **at the same time**. The Workshop description links to the latest release.
 
+### 0.5.3 checklist (new line models)
+
+Both items need an upload, because the models changed.
+
+1. Run `python3 -I tools/make_assets.py workshop ats` and
+   `python3 -I tools/make_assets.py workshop ets2`.
+2. Publish the GitHub release.
+3. ETS2: upload `workshop/ets2/upload` to the existing item and paste
+   `workshop/ets2/description.bbcode.txt`. Change note: *New line models, made
+   from scratch.*
+4. ATS: the same with `workshop/ats/`, once Valve allows the item to be updated.
+   Update the existing item; don't create a new one.
+
 ### Game 1.62 point updates (no plugin release)
 
 ATS 1.62.2.2 and ETS2 1.62.3.3 work with 0.5.2 unchanged. No upload is

@@ -28,7 +28,7 @@ struct PatternSpec
 // vehicle field read by vehicle_render_dispatch (0x1E698 -> 0x1E6A0), so that
 // offset byte is a wildcard; all five match once in 1.62.1.1 too. ETS2 1.62
 // moved the same field the same way; all five match once, unchanged, in ATS
-// 1.62.2.2 and ETS2 1.62.3.3.
+// 1.62.2.2 and 1.62.3.2, and ETS2 1.62.3.3 and 1.62.4.2.
 constexpr std::array patterns{
     PatternSpec{"model_load",
                 "40 53 56 41 56 48 83 EC 40 80 BC 24 80 00 00 00 00 49 8B F1 4D 8B F0 48 8B D9 "
@@ -48,12 +48,14 @@ constexpr std::array patterns{
 };
 
 // Executables on which in-world rendering has been seen working in game.
-constexpr std::array<std::string_view, 5> verified_hashes{
+constexpr std::array<std::string_view, 7> verified_hashes{
     "C60E8EE02CC97B3CC6EF8C6298BB5C3C23C4FFD330B8185B646FB1B608A3C7B4", // ATS 1.61.3.18
     "28CA69A7ECA99519371ADCC3E78B978946AD28CE57332780E9FE4175BE92F6A7", // ATS 1.62.1.1
     "63ECAE85A070934530D9FD971D4D56E5479F1214D7077B403F79B8981C613E08", // ATS 1.62.2.2
+    "5B464CD13BFE4A1602DE1BB9FDAD8EF23F2B7A371AE48E9BFCB3634F326291C0", // ATS 1.62.3.2
     "B70C2357CC56EB5834EE47FEA3C60B2F2D4591383FF2AC479CFD3CD254301B8C", // ETS2 1.61.1.9
     "055EC5343D53BD427DE54B06ECA74937F0D348DBB0C5D71862EDDDCF45E2DB66", // ETS2 1.62.3.3
+    "A94F930A4321EC4F1E984E4550B72667AF50E8AE0A0CB9057C22DFA69755C485", // ETS2 1.62.4.2
 };
 
 struct Pattern

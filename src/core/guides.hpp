@@ -30,7 +30,7 @@ struct GuideOptions
 {
     double red_until = 3.0;     // metres of travel
     double yellow_until = 8.0;
-    double spacing = 0.25;      // piece length; the model is 0.36 m so pieces overlap
+    double spacing = 0.25;      // piece length; the model is longer, so pieces overlap
     double clearance = 0.18;    // lines sit this far outside the body
     double tick_length = 0.6;   // inward ticks at band changes and at the end
 };

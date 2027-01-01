@@ -30,9 +30,12 @@ forward line, the reverse lines, both or neither.
 > → both → nothing**, then back to forward line only. Your choice is
 > remembered. Details in [section 3](#what-is-shown-ctrlshiftf9).
 
+**New in 0.5.3:** new line models, made from scratch. Let Steam update the
+Workshop item, or replace the local `.scs`. Verified on American Truck
+Simulator 1.62.3.2 and Euro Truck Simulator 2 1.62.4.2.
+
 **New in 0.5.2:** clearer error reports. If drawing the lines fails, the
-log says where and why. Nothing changes in game. Verified on American Truck
-Simulator 1.62.2.2 and Euro Truck Simulator 2 1.62.3.3.
+log says where and why. Nothing changes in game.
 
 **New in 0.5.1:** works with American Truck Simulator 1.62. Run the new
 `Install.bat`; the Workshop items are unchanged.
@@ -127,7 +130,7 @@ Open `ats_reverse_overlay.log` in the game's Documents folder. After
 starting the game you should see:
 
 ```
-Backing & Lane Prediction 0.5.2 starting in Euro Truck Simulator 2 ...
+Backing & Lane Prediction 0.5.3 starting in Euro Truck Simulator 2 ...
 Showing forward line and reverse guide lines (the hotkey changes this).
 engine functions located: ...
 In-world guide lines ready (vehicle render hook installed).
@@ -385,9 +388,9 @@ reversing and at most 80 while driving forward.
 
 ---
 
-## 10. Credits and licences
+## 10. Licences
 
-- In-world drawing technique and base line model: *Reverse Posture Assistant
-  For ATS* by yyysheng (MIT licence).
+- The line models are original to this project.
+- Parts of the plugin's render hook are MIT-licensed third-party code.
 - SCS Telemetry SDK © SCS Software. MinHook © Tsuda Kageyu (BSD-2-Clause).
 - Licence texts are in the `LICENSES` folder of the download.

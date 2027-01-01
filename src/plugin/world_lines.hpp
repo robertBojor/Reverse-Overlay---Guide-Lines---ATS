@@ -2,8 +2,8 @@
 
 // In-world guide lines: plugin-owned Prism3D model instances submitted from
 // the player's vehicle render pass, so they appear in every view and in the
-// mirrors. Approach and engine calls follow the MIT-licensed "Reverse Posture
-// Assistant For ATS" by yyysheng.
+// mirrors. Portions of the engine-call code follow MIT-licensed work by
+// yyysheng; see third_party/licenses. The models are our own.
 
 #include <string>
 #include <vector>

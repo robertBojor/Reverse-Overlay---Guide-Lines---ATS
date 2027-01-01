@@ -117,9 +117,7 @@ not affected.
 Do not use together with "Reverse Posture Assistant" (it hooks the same
 part of the game).
 
-Credits: in-world drawing technique and base line model from
-"Reverse Posture Assistant For ATS" by yyysheng (MIT). Uses the SCS
-Telemetry SDK and MinHook - licences in the LICENSES folder.
+Third-party code licences are in the LICENSES folder.
 '''
 
 files = {

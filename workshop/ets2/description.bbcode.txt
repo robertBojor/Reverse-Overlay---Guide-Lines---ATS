@@ -60,6 +60,7 @@ Log: [i]Documents\Euro Truck Simulator 2\ats_reverse_overlay.log[/i]. The first 
 [*][b]0.1.0 - 0.4.0 (ATS):[/b] reverse guide lines for the truck and up to ten trailers, the Ctrl+Shift+F9 modes, and the see-through blue forward line that follows how the truck is actually turning
 [*][b]0.5.0:[/b] Euro Truck Simulator 2: this item, and one plugin and installer for both games
 [*][b]0.5.1 - 0.5.2:[/b] game version 1.62, and clearer error reports in the log
+[*][b]0.5.3:[/b] newly made line models
 [/list]
 [b]Next[/b]
 [list]
@@ -71,6 +72,3 @@ Ideas and bug reports are welcome in the comments or on GitHub.
 
 [h2]Compatibility[/h2]
 Works alongside other mods. Do not run it together with "Reverse Posture Assistant", which hooks the same part of the game. Use one or the other.
-
-[h2]Credits[/h2]
-In-world drawing technique and base line model from "Reverse Posture Assistant For ATS" by yyysheng (MIT licence). Uses the SCS Telemetry SDK and MinHook.

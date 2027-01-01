@@ -57,8 +57,6 @@ Next on the [url=https://github.com/robertBojor/Reverse-Overlay---Guide-Lines---
 
 Feedback and bug reports are very welcome here or [url=https://github.com/robertBojor/Reverse-Overlay---Guide-Lines---ATS/issues]on GitHub[/url]. If something doesn't show up, please attach [i]ats_reverse_overlay.log[/i] from the game's Documents folder. The first lines say whether the plugin found what it needs on your game version.
 
-[i]Credits: in-world drawing technique and base line model from "Reverse Posture Assistant For ATS" by yyysheng (MIT). Uses the SCS Telemetry SDK and MinHook.[/i]
-
 REPLY (post in the thread to announce 0.5.1, after editing the first post):
 [b]0.5.1 is out: works with American Truck Simulator 1.62.[/b]
 ATS 1.62 changed part of the game code the plugin hooks into, so 0.5.0 switches the lines off there (the game itself runs normally). 0.5.1 finds it again; tested on ATS 1.62.1.1.

@@ -1,14 +1,17 @@
 """Builds the guide-line mod package (out/ats_reverse_overlay.scs).
 
-The line models are derived from the MIT-licensed "Reverse Posture Assistant"
-sweep_edge model (assets/base): a 0.36 m bar that the runtime lays down every
-0.25 m so consecutive pieces overlap into a continuous line. Variants differ
-only in width and in the material path stored in the .pmd. The forward line
-uses the same bar, longer and see-through, in a light blue (FORWARD_*); the
-runtime lays
-parallel strips for wider lines, since model instances cannot be scaled. The
-square dot tiles used by plugins 0.2.0 - 0.3.0 stay in the package so those
-plugins keep working with this mod.
+Every model, texture and material is generated here from the dimensions
+below; no model file is read as input. Two shapes are used:
+
+  strip   reverse lines: a low bar with a flat top and all four sides sloped,
+          like a painted kerb. The runtime lays one every 0.25 m, and the
+          strips overlap into a continuous line.
+  ribbon  forward line: one flat rectangle. It is see-through, so it has no
+          sides, and pieces and parallel strips meet edge to edge. The runtime
+          lays several for wider lines, since instances cannot be scaled.
+
+The small square tiles used by plugins 0.2.0 - 0.3.0 stay in the package so
+those plugins keep working with this mod.
 
     python3 -I tools/make_assets.py [scs|workshop|all] [ats|ets2]
       scs       stage files in out/mod_stage (ETS2: out/mod_stage_ets2), zipped
@@ -17,40 +20,186 @@ plugins keep working with this mod.
 The models are the same for both games; only the name, icon and Workshop
 item differ.
 """
+import math
 import struct
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-BASE = ROOT / 'assets' / 'base'
 
 MODEL_DIR = 'model/rto_guides'
-HALF_WIDTH = 0.06  # base model is 0.0375 (7.5 cm wide); 12 cm reads better at distance
-BASE_HALF_WIDTH = 0.0375
-BASE_HALF_LENGTH = 0.18
-DOT_TILE = 0.12  # forward dot tile edge, for plugins 0.2.0 - 0.3.0
-DOT_COLOURS = ('red', 'green')  # left, right
-# Forward line piece; must match ForwardOptions::piece_width and the 1 m model
-# length behind ForwardOptions::spacing in src/core/forward.hpp.
-FORWARD_HALF_WIDTH = 0.075
-FORWARD_HALF_LENGTH = 0.5
+TOP_HEIGHT = 0.05  # metres, top surface of every shape above its origin
+
+# Reverse strip, metres. The flat top must stay longer than
+# GuideOptions::spacing in src/core/guides.hpp, or the line gets notches.
+STRIP_BASE = (0.14, 0.34)  # width, length at the bottom
+STRIP_TOP = (0.10, 0.30)   # width, length at the top
+
+# Forward ribbon, metres; must match ForwardOptions::piece_width and
+# ForwardOptions::spacing in src/core/forward.hpp.
+FORWARD_SIZE = (0.15, 1.0)
 FORWARD_COLOURS = {'blue': (110, 185, 255)}
 FORWARD_OPACITY = 0.75  # from the texture alpha, with the alpha-blended .over effect
-# Glow at night. The reverse lines use 4 / 600; the forward line is on screen
-# all the time while driving, so it glows less.
+
+DOT_TILE = 0.12  # forward dot tile edge, for plugins 0.2.0 - 0.3.0
+DOT_COLOURS = ('red', 'green')  # left, right
+
+# Glow at night: (luminance_night, luminance_output). The forward line is on
+# screen all the time while driving, so it glows less.
+REVERSE_LUMINANCE = (3.5, 550.0)
 FORWARD_LUMINANCE = (2.0, 250.0)
 
-# name -> sRGB colour. The material diffuse is the linear equivalent, as in the
-# original assets (texture and diffuse multiply).
+# name -> sRGB colour. Texture and material diffuse multiply; the diffuse is
+# the linear equivalent, which keeps the colours saturated.
 COLOURS = {
     'red': (235, 45, 35),
     'yellow': (255, 196, 0),
     'green': (40, 215, 80),
 }
 
-# Materials sit next to the models. /automat/ is reserved for files named by
-# their content hash; the Workshop uploader rejects anything else there.
-MATERIAL_PATHS = {name: f'/{MODEL_DIR}/line_{name}.mat' for name in COLOURS}
-BASE_MATERIAL = b'/automat/f5/f57370b76733c5aa.mat'
+
+# --- shapes ------------------------------------------------------------------
+# A shape is a list of flat quads. Each quad is (corners, normal), with the
+# corners in order around the quad. X is right, Y up, Z along the line.
+
+def quad(corners):
+    """Quad with an upward or outward normal, wound the way the game expects.
+
+    The game's front faces are clockwise, so the right-hand cross product of
+    the first two edges points against the normal.
+    """
+    a, b, c = corners[:3]
+    u = [b[i] - a[i] for i in range(3)]
+    v = [c[i] - a[i] for i in range(3)]
+    n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]
+    size = math.sqrt(sum(k * k for k in n))
+    n = [k / size for k in n]
+    # All shapes sit around the vertical axis, so "outward" is up or away from it.
+    middle = [sum(p[i] for p in corners) / 4 for i in range(3)]
+    if n[0] * middle[0] + n[1] * TOP_HEIGHT + n[2] * middle[2] > 0:
+        corners = corners[::-1]
+    else:
+        n = [-k for k in n]
+    return corners, tuple(n)
+
+
+def ring(size, height):
+    x, z = size[0] / 2, size[1] / 2
+    return [(-x, height, -z), (x, height, -z), (x, height, z), (-x, height, z)]
+
+
+def ribbon(size):
+    return [quad(ring(size, TOP_HEIGHT))]
+
+
+def strip(base, top):
+    low, high = ring(base, 0.0), ring(top, TOP_HEIGHT)
+    sides = [quad([low[i], low[(i + 1) % 4], high[(i + 1) % 4], high[i]]) for i in range(4)]
+    return [quad(high)] + sides
+
+
+# --- Prism3D files -----------------------------------------------------------
+
+def token(name):
+    """Prism name token: up to 12 characters packed in base 38."""
+    digits = '0123456789abcdefghijklmnopqrstuvwxyz_'
+    value = 0
+    for c in reversed(name):
+        value = value * 38 + digits.index(c) + 1
+    return value
+
+
+def make_pmg(shape):
+    """Geometry file, format version 0x15: one part holding one static piece."""
+    header_size, part_size, piece_size, stride = 112, 24, 100, 36
+    vertices, indices = b'', []
+    for corners, normal in shape:
+        first = len(vertices) // stride
+        for corner, uv in zip(corners, ((0, 0), (1, 0), (1, 1), (0, 1))):
+            vertices += struct.pack('<3f3f4B2f', *corner, *normal, 128, 128, 128, 255, *uv)
+        indices += [first + k for k in (0, 1, 2, 0, 2, 3)]
+    points = [p for corners, _ in shape for p in corners]
+    low = [min(p[i] for p in points) for i in range(3)]
+    high = [max(p[i] for p in points) for i in range(3)]
+    centre = [(l + h) / 2 for l, h in zip(low, high)]
+    radius = max(math.dist(centre, p) for p in points)
+    bounds = struct.pack('<10f', *centre, radius, *low, *high)
+
+    parts = header_size
+    pieces = parts + part_size
+    vertex_pool = pieces + piece_size
+    index_pool = vertex_pool + len(vertices)
+    index_data = struct.pack(f'<{len(indices)}H', *indices)
+
+    header = struct.pack('<B3s', 0x15, b'gmP')
+    # pieces, parts, bones, weights per vertex, locators, skeleton hash
+    header += struct.pack('<5iQ', 1, 1, 0, 0, 0, 0)
+    header += bounds
+    # offsets: skeleton, parts, locators, pieces (no skeleton or locators)
+    header += struct.pack('<4i', parts, parts, pieces, pieces)
+    # offset and size of the string, vertex and index pools
+    header += struct.pack('<6i', vertex_pool, 0, vertex_pool, len(vertices),
+                          index_pool, len(index_data))
+    # name, piece count, first piece, locator count, first locator
+    part = struct.pack('<Q4i', token('defaultpart'), 1, 0, 0, 0)
+    # indices, vertices, UV mapping (texture 0 -> channel 0), UV channels, material
+    piece = struct.pack('<2iI2i', len(indices), len(vertices) // stride, 0xFFFFFFF0, 1, 0)
+    piece += bounds
+    # stride, then pool offsets: position, normal, UV, colour; the second
+    # colour, tangent, bone indices and bone weights are absent
+    piece += struct.pack('<9i', stride, vertex_pool, vertex_pool + 12, vertex_pool + 28,
+                         vertex_pool + 24, -1, -1, -1, -1)
+    piece += struct.pack('<i', index_pool)
+    assert (len(header), len(part), len(piece)) == (header_size, part_size, piece_size)
+    return header + part + piece + vertices + index_data
+
+
+def make_pmd(material_path):
+    """Model descriptor, version 4: one look, one variant, one material."""
+    material = material_path.encode() + b'\0'
+    looks = 64
+    variants = looks + 8
+    part_attributes = variants + 8
+    attributes = part_attributes + 8
+    attribute_values = attributes + 16
+    material_offsets = attribute_values + 4
+    materials = material_offsets + 4
+    # version, materials, looks, pieces (unused), variants, parts, attributes,
+    # bytes of attribute values, bytes of material paths
+    data = struct.pack('<9I', 4, 1, 1, 0, 1, 1, 1, 4, len(material))
+    data += struct.pack('<7I', looks, variants, part_attributes, attribute_values,
+                        attributes, material_offsets, materials)
+    data += struct.pack('<2Q', token('default'), token('default'))
+    data += struct.pack('<2I', 0, 1)  # the part owns attributes [0, 1)
+    data += struct.pack('<Q2I', token('visible'), 0, 0)  # integer, at value offset 0
+    data += struct.pack('<I', 1)  # visible
+    data += struct.pack('<I', materials)
+    assert len(data) == materials
+    return data + material
+
+
+def make_dds(rgb, alpha=255):
+    """Uncompressed single-colour 32-bit texture."""
+    size = 8
+    caps, height, width, pitch, pixel_format = 0x1, 0x2, 0x4, 0x8, 0x1000
+    header = b'DDS ' + struct.pack('<7I', 124, caps | height | width | pitch | pixel_format,
+                                   size, size, size * 4, 0, 0)
+    header += bytes(44)
+    header += struct.pack('<8I', 32, 0x41, 0, 32, 0xFF0000, 0xFF00, 0xFF, 0xFF000000)
+    header += struct.pack('<5I', 0x1000, 0, 0, 0, 0)
+    r, g, b = rgb
+    return header + bytes([b, g, r, alpha]) * (size * size)
+
+
+def make_tobj(dds_path):
+    """Texture object: a plain 2D texture with linear filtering and clamping."""
+    path = dds_path.encode()
+    data = struct.pack('<I', 0x70B10A01) + bytes(16)
+    data += struct.pack('<I', 1)
+    # type 2D; mag and min filter linear, mip filter default; address u, v, w
+    data += struct.pack('<H3BB3B', 2, 1, 1, 2, 0, 2, 2, 0)
+    data += bytes(4) + b'\x01' + bytes(2)
+    assert len(data) == 40
+    return data + struct.pack('<Q', len(path)) + path
 
 
 def srgb_to_linear(c):
@@ -58,75 +207,22 @@ def srgb_to_linear(c):
     return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
 
 
-def make_dds(rgb, alpha=255):
-    base = (BASE / 'guide_color.dds').read_bytes()
-    header = base[:128]  # 4x4 A8R8G8B8, no mips
-    r, g, b = rgb
-    pixel = bytes([b, g, r, alpha])
-    return header + pixel * 16
-
-
-def make_tobj(dds_path):
-    base = (BASE / 'guide_color.tobj').read_bytes()
-    header = base[:0x28]
-    path = dds_path.encode()
-    return header + struct.pack('<Q', len(path)) + path
-
-
-def make_material(rgb, tobj_path, luminance=(4.0, 600.0), effect='eut2.dif.lum'):
-    lin = [srgb_to_linear(c) for c in rgb]
-    return (
-        f'effect : "{effect}.rfx" {{\n'
-        '\tadditional_ambient : 1.000000\n'
-        f'\tdiffuse : {{ {lin[0]:.6f} , {lin[1]:.6f} , {lin[2]:.6f} }}\n'
-        f'\tluminance_night : {luminance[0]:.6f}\n'
-        f'\tluminance_output : {luminance[1]:.6f}\n'
-        '\treflection : 0.000000\n'
-        '\tshininess : 8.000000\n'
-        '\tspecular : { 0.000000 , 0.000000 , 0.000000 }\n'
-        '\ttexture : "texture_base" {\n'
-        f'\t\tsource : "{tobj_path}"\n'
-        '\t}\n'
-        '}'
-    ).encode()
-
-
-def make_pmd(material_path):
-    # The material path is the last thing in the file, a NUL-terminated string
-    # whose size (with the NUL) is stored at 0x20, so it can change length.
-    data = bytearray((BASE / 'sweep_edge.pmd').read_bytes())
-    start = len(data) - len(BASE_MATERIAL) - 1
-    assert data[start:] == BASE_MATERIAL + b'\0'
-    assert struct.unpack_from('<I', data, 0x20)[0] == len(BASE_MATERIAL) + 1
-    new = material_path.encode() + b'\0'
-    struct.pack_into('<I', data, 0x20, len(new))
-    return bytes(data[:start]) + new
-
-
-def make_pmg(half_width, half_length, radius):
-    # Vertices and both bounding boxes hold the bar's half-width (x) and
-    # half-length (z); the height (y, 0 to 0.055) stays.
-    data = bytearray((BASE / 'sweep_edge.pmg').read_bytes())
-    swaps = {}
-    for old, new in ((BASE_HALF_WIDTH, half_width), (BASE_HALF_LENGTH, half_length)):
-        if old != new:
-            swaps[struct.pack('<f', old)] = struct.pack('<f', new)
-            swaps[struct.pack('<f', -old)] = struct.pack('<f', -new)
-    for old, new in swaps.items():
-        count = 0
-        i = data.find(old)
-        while i != -1:
-            if i % 4 == 0:
-                data[i:i + 4] = new
-                count += 1
-            i = data.find(old, i + 4)
-        assert count == 14, (old, count)  # 12 vertices + 2 bounding boxes
-    # Bounding sphere radius (two copies). Its centre stays where the base
-    # model put it, about (0.017, 0.009, -0.023), so the radius has margin.
-    radius_old = data[0x2C:0x30]
-    assert data[0xA8:0xAC] == radius_old
-    data[0x2C:0x30] = data[0xA8:0xAC] = struct.pack('<f', radius)
-    return bytes(data)
+def make_material(rgb, tobj_path, luminance, effect):
+    diffuse = ' , '.join(f'{srgb_to_linear(c):.4f}' for c in rgb)
+    night, output = luminance
+    return f'''effect : "{effect}.rfx" {{
+\ttexture : "texture_base" {{
+\t\tsource : "{tobj_path}"
+\t}}
+\tdiffuse : {{ {diffuse} }}
+\tspecular : {{ 0.0 , 0.0 , 0.0 }}
+\tshininess : 1.0
+\treflection : 0.0
+\tadditional_ambient : 1.0
+\tluminance_output : {output:.1f}
+\tluminance_night : {night:.1f}
+}}
+'''.encode()
 
 
 VERSION = (ROOT / 'VERSION').read_text().strip()
@@ -179,36 +275,34 @@ They are drawn by the ats_reverse_overlay.dll plugin, which must be
 installed separately: download it from the GitHub releases page linked on
 the Workshop page ({name}), exit the game and run
 Install.bat.
-
-Line models derived from "Reverse Posture Assistant For ATS" by yyysheng (MIT).
 '''.encode()
 
 
 def model_files():
     files = {}
-    pmg = make_pmg(HALF_WIDTH, BASE_HALF_LENGTH, 0.26)
-    dot_pmg = make_pmg(DOT_TILE / 2, DOT_TILE / 2, 0.15)
+
+    def add_colour(name, rgb, opacity, luminance, effect):
+        """Texture and material; returns the material path."""
+        path = f'/{MODEL_DIR}/paint_{name}'
+        files[f'{path}.dds'[1:]] = make_dds(rgb, round(opacity * 255))
+        files[f'{path}.tobj'[1:]] = make_tobj(f'{path}.dds')
+        # Materials sit next to the models. /automat/ is reserved for files named
+        # by their content hash; the Workshop uploader rejects anything else there.
+        files[f'{path}.mat'[1:]] = make_material(rgb, f'{path}.tobj', luminance, effect)
+        return f'{path}.mat'
+
+    def add_model(name, material, shape):
+        files[f'{MODEL_DIR}/{name}.pmd'] = make_pmd(material)
+        files[f'{MODEL_DIR}/{name}.pmg'] = make_pmg(shape)
+
     for name, rgb in COLOURS.items():
-        dds = f'/{MODEL_DIR}/line_{name}.dds'
-        tobj = f'/{MODEL_DIR}/line_{name}.tobj'
-        files[dds[1:]] = make_dds(rgb)
-        files[tobj[1:]] = make_tobj(dds)
-        files[MATERIAL_PATHS[name][1:]] = make_material(rgb, tobj)
-        files[f'{MODEL_DIR}/line_{name}.pmd'] = make_pmd(MATERIAL_PATHS[name])
-        files[f'{MODEL_DIR}/line_{name}.pmg'] = pmg
-    for name in DOT_COLOURS:
-        files[f'{MODEL_DIR}/dot_{name}.pmd'] = make_pmd(MATERIAL_PATHS[name])
-        files[f'{MODEL_DIR}/dot_{name}.pmg'] = dot_pmg
-    forward_pmg = make_pmg(FORWARD_HALF_WIDTH, FORWARD_HALF_LENGTH, 0.56)
+        material = add_colour(name, rgb, 1.0, REVERSE_LUMINANCE, 'eut2.dif.lum')
+        add_model(f'line_{name}', material, strip(STRIP_BASE, STRIP_TOP))
+        if name in DOT_COLOURS:
+            add_model(f'dot_{name}', material, ribbon((DOT_TILE, DOT_TILE)))
     for name, rgb in FORWARD_COLOURS.items():
-        dds = f'/{MODEL_DIR}/line_{name}.dds'
-        tobj = f'/{MODEL_DIR}/line_{name}.tobj'
-        mat = f'/{MODEL_DIR}/line_{name}.mat'
-        files[dds[1:]] = make_dds(rgb, round(FORWARD_OPACITY * 255))
-        files[tobj[1:]] = make_tobj(dds)
-        files[mat[1:]] = make_material(rgb, tobj, FORWARD_LUMINANCE, 'eut2.dif.lum.over')
-        files[f'{MODEL_DIR}/line_{name}.pmd'] = make_pmd(mat)
-        files[f'{MODEL_DIR}/line_{name}.pmg'] = forward_pmg
+        material = add_colour(name, rgb, FORWARD_OPACITY, FORWARD_LUMINANCE, 'eut2.dif.lum.over')
+        add_model(f'line_{name}', material, ribbon(FORWARD_SIZE))
     return files
 
 
